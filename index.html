@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Score Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background: #ff477e;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 98%;
+            margin-top: 10px;
+        }
+        button:hover { background: #e03568; }
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff477e;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>❤️ Love Calculator ❤️</h2>
+        <form method="POST">
+            <input type="text" name="name1" placeholder="Your Name" required>
+            <input type="text" name="name2" placeholder="Partner's Name" required>
+            <button type="submit">Calculate Score</button>
+        </form>
+        {% if score is not none %}
+            <div class="result">
+                {{ name1 }} & {{ name2 }}<br>
+                Match Score: {{ score }}%
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
