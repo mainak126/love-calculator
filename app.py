@@ -1,11 +1,17 @@
 from flask import Flask, render_template, request
+from pymongo import MongoClient
 import hashlib
 import os
 from datetime import datetime
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 app = Flask(__name__, template_folder=os.path.join(base_dir, "templates"))
-LOG_FILE = "/tmp/history.txt"
+
+# Paste your MongoDB Atlas connection string below (replace <password> with your real password)
+MONGO_URI = os.environ.get("MONGO_URI", "YOUR_MONGODB_CONNECTION_STRING_HERE")
+client = MongoClient(MONGO_URI)
+db = client["love_calculator_db"]
+logs_collection = db["submissions"]
 
 def calculate_love_score(name1, name2):
     combined = "".join(sorted([name1.strip().lower(), name2.strip().lower()]))
@@ -25,19 +31,29 @@ def home():
         if name1 and name2:
             score = calculate_love_score(name1, name2)
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            with open(LOG_FILE, "a", encoding="utf-8") as f:
-                f.write(f"[{timestamp}] {name1} + {name2} = {score}%\n")
+            # Save permanently to MongoDB
+            logs_collection.insert_one({
+                "timestamp": timestamp,
+                "name1": name1,
+                "name2": name2,
+                "score": score
+            })
                 
     return render_template("index.html", score=score, name1=name1, name2=name2)
 
 @app.route("/my-secret-logs")
 def view_logs():
-    if not os.path.exists(LOG_FILE):
+    # Fetch all entries sorted from newest to oldest
+    entries = list(logs_collection.find().sort("_id", -1))
+    if not entries:
         return "No one has played yet!"
-    with open(LOG_FILE, "r", encoding="utf-8") as f:
-        lines = f.readlines()
-    formatted_logs = "<br>".join(reversed(lines))
-    return f"<h2>Submitted Names Log</h2><p>{formatted_logs}</p>"
+    
+    lines = [
+        f"[{item['timestamp']}] {item['name1']} + {item['name2']} = {item['score']}%"
+        for item in entries
+    ]
+    formatted_logs = "<br>".join(lines)
+    return f"<h2>Submitted Names Log ({len(entries)} total)</h2><p>{formatted_logs}</p>"
 
 if __name__ == "__main__":
     app.run(debug=True)
